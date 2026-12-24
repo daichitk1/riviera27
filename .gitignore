@@ -1,0 +1,7 @@
+# 取得した元データと中間ファイル(約2.4GB)。tools/ の手順で作り直せる
+data/
+
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store

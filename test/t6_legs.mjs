@@ -1,0 +1,6 @@
+// 復路と海況の切り替え: 錨泊 → 揚錨 → モナコ沖で投錨 → もう一度ヴィルフランシュへ。途中で海況を替えても姿勢が跳ねない
+import { loadNav, rep } from './util.mjs'; import { Sim, KN, SEAS, LEGS } from '../web/src/sim.js';
+const nav = loadNav(), dt = 1 / 30, s = new Sim(nav, { start: 'offshore', warpMax: 4 }), clearance = () => Math.min(...[[0, -13.4], [3.3, -5], [-3.3, -5], [3.3, 8], [-3.3, 8], [0, 13.5]].map(p => nav.dist(...s.boat.toWorld(...p))));
+let min = 1e9, jump = 0, lp = 0, lr = 0; const run = (max, onT) => { let t = 0; while (t < max && s.captain.mode !== 'anchored') { s.step(dt); t += dt; onT?.(t); min = Math.min(min, clearance()); jump = Math.max(jump, Math.abs(s.boat.dp - lp), Math.abs(s.boat.dr - lr)); lp = s.boat.dp; lr = s.boat.dr; s.events.length = 0; } return t; };
+let t = run(2400, t => { if (Math.abs(t - 60) < dt) s.setSea(SEAS.swell); if (Math.abs(t - 200) < dt) s.setSea(SEAS.fair); }); rep('往路(港外から)', s.captain.mode === 'anchored', `${(t / 60).toFixed(1)}分`); rep('海況の切り替えで姿勢が跳ねない', jump < 0.02, `1コマの角速度の変化 最大 ${(jump * 57.3).toFixed(3)}度/秒`);
+for (const leg of [LEGS[1], LEGS[0]]) { min = 1e9; for (let i = 0; i < 40 / dt; i++) s.step(dt); s.nextLeg(leg); t = run(2700); const e = leg.pts.at(-1), d = Math.hypot(s.boat.x - e[0], s.boat.z - e[1]); rep(leg.name, s.captain.mode === 'anchored' && d < 120 && min > 0, `${(t / 60).toFixed(1)}分、停泊地点との差 ${d.toFixed(0)}m、最小離隔 ${min.toFixed(0)}m`); }
