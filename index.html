@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Riviera 27</title>
+<meta name="claude:search" content="モナコからヴィルフランシュまで、27m艇の中を歩きながら夕方の海を渡る一人称の3Dクルーズ体験。船長に舵を任せてラウンジ、寝室、屋上、船首を行き来でき、操縦席に座れば自分でも操船できる。湾に錨を下ろしたあとは時刻を進めたり写真を撮ったりできる。ヨット、船旅、航海シミュレーター、船内散策。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Josefin+Sans:wght@300;400&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="load">
+<canvas id="c" tabindex="0" role="img" aria-label="船内からの眺め"></canvas>
+
+<div id="load"><canvas id="lc" aria-hidden="true"></canvas><div id="lt"><h1>Riviera 27</h1><p>モナコからヴィルフランシュへ</p><p id="lp" role="status">海図と沿岸を読み込んでいます</p></div></div>
+
+<div id="hud" aria-live="off">
+  <i id="dot"></i>
+  <div id="ask"></div>
+  <div id="sub" role="status" aria-live="polite"><b>船長</b><span></span></div>
+  <div id="note" role="status"></div>
+  <div id="chips"></div>
+  <section id="card" aria-label="航程"><canvas id="cm"></canvas><div id="cd"></div></section>
+  <section id="helm" aria-label="操船"><canvas id="hc"></canvas><p id="hk"></p></section>
+  <section id="talk" aria-label="船長に伝える"><h2>船長に伝える</h2><div id="tl"></div></section>
+  <div id="tc"><button id="tMenu" type="button">設定</button><button id="tCard" type="button">航程</button><button id="tTalk" type="button">船長</button><i id="stick"><i></i></i></div>
+</div>
+
+<main id="title"><claude-header></claude-header><div class="col"><h1>Riviera 27</h1><p>27m艇の船内を歩きながら、モナコからヴィルフランシュへ渡ります。</p><nav id="menu"></nav></div></main>
+
+<div id="pause" class="veil"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="ph"><header><h2 id="ph">一時停止</h2><p id="ps"></p><div class="acts"><button id="pGo" class="pri" type="button">再開する</button><button id="pTitle" type="button">タイトルへ戻る</button></div></header><div class="two"><form id="set" onsubmit="return false"><h3>設定</h3></form><div><h3>操作</h3><dl id="keys"></dl></div></div></section></div>
+
+<div id="about" class="veil"><section class="sheet narrow" role="dialog" aria-modal="true" aria-labelledby="ah"><header><h2 id="ah">出典と注意</h2></header>
+<p>艇の外観と間取り、航路、停泊地点はこの作品のための創作です。艇の大きさと速力は、27m級モーターヨットの公表値を参考にしました。海図や計器の値を実際の航海の判断に使わないでください。</p>
+<dl>
+<dt>海岸線、道路、建物の一部</dt><dd>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL 1.0）</dd>
+<dt>標高、航空写真、建物</dt><dd><a href="https://geoservices.ign.fr/" target="_blank" rel="noopener">IGN</a> LiDAR HD、RGE ALTI、BD ORTHO、BD TOPO（Licence Ouverte 2.0）を加工</dd>
+<dt>水深</dt><dd><a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet Bathymetry</a>（CC BY 4.0）を加工</dd>
+<dt>海況</dt><dd>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>（CC BY 4.0）、2026年9月20日の値</dd>
+<dt>遠くの山の標高</dt><dd><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>（Mapzen、AWS Open Data）を加工。EU-DEM（欧州連合のCopernicus）、SRTM（米国地質調査所）などを含む</dd>
+<dt>布、木目、石、樹木の素材</dt><dd><a href="https://polyhaven.com/" target="_blank" rel="noopener">Poly Haven</a>（CC0）を加工</dd>
+<dt>描画ライブラリ</dt><dd><a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a>（MIT License）</dd>
+</dl><div class="acts"><button id="aBack" class="pri" type="button">閉じる</button></div></section></div>
+
+<div id="photo"><div class="bar"><div class="seg" id="pm" role="group" aria-label="撮る場所"><button type="button" data-m="in" aria-pressed="true">いまの場所から</button><button type="button" data-m="out" aria-pressed="false">船の外から</button></div><label>画角<input id="pf" type="range" min="18" max="90" step="1"></label><label>明るさ<input id="pe" type="range" min="-2" max="2" step=".1" value="0"></label><button id="pShot" class="pri" type="button">撮影する</button><button id="pEnd" type="button">終わる</button></div></div>
+
+<div id="shot" class="veil"><section class="sheet wide" role="dialog" aria-modal="true" aria-label="撮影した写真"><img id="si" alt="撮影した写真"><div class="acts"><button id="sSave" class="pri" type="button" hidden>写真を保存</button><button id="sBack" type="button">撮影に戻る</button><p id="sm">画像を右クリック（スマートフォンでは長押し）すると保存できます。</p></div></section></div>
+
+<div id="err" class="veil"><section class="sheet narrow" role="alertdialog" aria-modal="true" aria-labelledby="eh"><header><h2 id="eh"></h2></header><p id="em"></p><div class="acts"><button id="eGo" class="pri" type="button">読み込み直す</button></div></section></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
